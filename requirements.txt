@@ -1,0 +1,5 @@
+procmon-parser==0.4.0
+construct>=2.10.54
+pandas>=2.0
+matplotlib
+plotly
