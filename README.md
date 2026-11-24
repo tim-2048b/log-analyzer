@@ -22,15 +22,15 @@ plot/                   # plotting of tabular logs (pandas + matplotlib / plotly
     line.py             # plot_line_from_log
     scatter.py          # plot_scatter_from_log
     tree.py             # treemap_df / cmd_treemap
-util/                   # shared by plot/
+util/                   # shared by plot/ and troubleshoot/
     load_csv.py         # load_csv_df: delimiter sniffing, include/exclude filters
-    const.py            # status codes, column aliases, category paths, type aliases
+    const.py            # single source for status codes, column aliases, time formats, category paths
 data/                   # sample logs
 ```
 
 Both analyzers turn their input into `rows` (a list of plain dicts) so every method works the same on PML and CSV, and results load straight into pandas.
 
-`plot/` and `util/` import each other as top-level packages (`from util.load_csv import ...`), so run them from the repository root.
+`plot/`, `troubleshoot/` and `util/` import `util` as a top-level package (`from util.const import ...`), so run everything from the repository root.
 
 ## Setup
 

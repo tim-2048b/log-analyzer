@@ -4,25 +4,10 @@ from __future__ import annotations
 
 import csv
 
+from util.const import COLUMN_ALIASES
+
 from .log_analyzer import LogAnalyzer
 from .utils import parse_number, parse_time
-
-# Canonical column -> header aliases (lower-case) used to auto-map CSVs
-COLUMN_ALIASES = {
-    "time": ["time", "time of day", "timestamp", "datetime", "date", "@timestamp",
-             "date/time", "eventtime", "timecreated", "time_created", "logtime"],
-    "process_name": ["process name", "process_name", "process", "image", "app",
-                     "application", "service", "source", "provider", "providername"],
-    "pid": ["pid", "process id", "process_id", "processid"],
-    "operation": ["operation", "event", "action", "eventname", "event_name", "op",
-                  "event id", "eventid"],
-    "path": ["path", "file", "filename", "target", "resource", "url", "uri", "key"],
-    "result": ["result", "status", "outcome", "status_code", "statuscode", "response"],
-    "level": ["level", "severity", "loglevel", "log_level", "levelname", "type"],
-    "detail": ["detail", "details", "message", "msg", "description", "text"],
-    "duration": ["duration", "elapsed", "latency", "time_ms", "duration_ms",
-                 "response_time", "responsetime", "took"],
-}
 
 class CSVAnalyzer(LogAnalyzer):
     """Load any CSV and auto-map columns to canonical names (time, process_name,

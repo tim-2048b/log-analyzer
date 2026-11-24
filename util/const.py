@@ -44,7 +44,7 @@ COLUMN_ALIASES = {
         "time of day", 
         "timestamp", 
         "datetime", "date", "@timestamp",
-             "date/time", "eventtime", "timecreated", "time_created", "logtime", "Date And Time"],
+             "date/time", "eventtime", "timecreated", "time_created", "logtime", "date and time"],
     "process_name": ["process name", "process_name", "process", "image", "app",
                      "application", "service", "source", "provider", "providername"],
     "pid": ["pid", "process id", "process_id", "processid"],
@@ -52,7 +52,7 @@ COLUMN_ALIASES = {
                   "event id", "eventid"],
     "path": ["path", "file", "filename", "target", "resource", "url", "uri", "key"],
     "result": ["result", "status", "outcome", "status_code", "statuscode", "response"],
-    "level": ["level", "severity", "loglevel", "log_level", "levelname", "type", "Event Level"],
+    "level": ["level", "severity", "loglevel", "log_level", "levelname", "type", "event level"],
     "detail": ["detail", "details", "message", "msg", "description", "text"],
     "duration": [
         "duration", 

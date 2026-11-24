@@ -12,13 +12,7 @@ import re
 import warnings
 from datetime import datetime
 
-TIME_FORMATS = [
-    "%Y-%m-%d %H:%M:%S.%f", "%Y-%m-%d %H:%M:%S", "%Y-%m-%dT%H:%M:%S.%f",
-    "%Y-%m-%dT%H:%M:%S", "%Y-%m-%dT%H:%M:%S.%fZ", "%Y-%m-%dT%H:%M:%SZ",
-    "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M:%S.%f %p",
-    "%d/%m/%Y %H:%M:%S", "%I:%M:%S.%f %p", "%I:%M:%S %p", "%H:%M:%S.%f",
-    "%H:%M:%S", "%b %d %H:%M:%S",
-]
+from util.const import TIME_FORMATS
 
 def parse_time(value) -> datetime | None:
     """Best-effort timestamp parsing (ISO, US dates, Procmon time-of-day, epoch)."""

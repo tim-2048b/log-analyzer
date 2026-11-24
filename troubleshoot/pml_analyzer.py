@@ -12,29 +12,10 @@ import re
 from collections import Counter
 from datetime import datetime, timedelta
 
+from util.const import NTSTATUS_NAMES
+
 from .log_analyzer import LogAnalyzer
 from .utils import parse_time
-
-# Common NTSTATUS codes seen in Procmon (decimal -> name)
-NTSTATUS_NAMES = {
-    0: "SUCCESS",
-    259: "PENDING",
-    0x80000005: "BUFFER OVERFLOW",
-    0x80000006: "NO MORE FILES",
-    0x8000001A: "NO MORE ENTRIES",
-    0xC000000D: "INVALID PARAMETER",
-    0xC0000011: "END OF FILE",
-    0xC0000022: "ACCESS DENIED",
-    0xC0000033: "OBJECT NAME INVALID",
-    0xC0000034: "NAME NOT FOUND",
-    0xC0000035: "NAME COLLISION",
-    0xC000003A: "PATH NOT FOUND",
-    0xC0000043: "SHARING VIOLATION",
-    0xC00000BA: "FILE IS A DIRECTORY",
-    0xC00000BE: "BAD NETWORK PATH",
-    0xC0000120: "CANCELLED",
-    0xC0000275: "NOT A REPARSE POINT",
-}
 
 def _name(value) -> str:
     """Readable name for enums / ints / strings."""

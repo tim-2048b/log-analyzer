@@ -17,19 +17,9 @@ from datetime import datetime, timedelta
 from pathlib import Path
 from typing import Callable
 
+from util.const import BENIGN_STATUSES, ERROR_WORDS, SUCCESS_WORDS, WARN_WORDS
+
 from .utils import parse_number, parse_time
-
-# Statuses that are normal noise in Procmon traces (not real problems)
-BENIGN_STATUSES = {
-    0, 259, 0x80000005, 0x80000006, 0x8000001A, 0xC0000011, 0xC0000275,
-    0xC0000035,
-}
-
-SUCCESS_WORDS = {"success", "ok", "0", "pass", "passed", "true", "200", "info",
-                 "information", "debug", "trace", "notice", ""}
-ERROR_WORDS = {"error", "err", "fatal", "critical", "crit", "fail", "failed",
-               "failure", "exception", "severe", "alert", "emerg", "false"}
-WARN_WORDS = {"warn", "warning"}
 
 class LogAnalyzer:
     """Troubleshooting methods for any tabular log. Subclasses fill self.rows."""
