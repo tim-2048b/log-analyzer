@@ -1,7 +1,7 @@
 """
-troubleshoot: analyze Process Monitor (.pml) captures and any CSV log.
+analyzer: analyze Process Monitor (.pml) captures and any CSV log.
 
-    from troubleshoot import PMLAnalyzer, CSVAnalyzer, load
+    from analyzer import PMLAnalyzer, CSVAnalyzer, load
 
 `procmon_parser` is only imported when a .pml file is opened, so CSV-only use
 does not require it.

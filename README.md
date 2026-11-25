@@ -10,7 +10,7 @@ analyze_pml.py          # CLI shim (keeps old imports/commands working)
 parse_pml.py            # basic PML parsing example
 analysis.ipynb          # interactive exploration
 setup.ps1               # create .venv and install requirements (Windows)
-troubleshoot/           # log analysis (PML + CSV)
+analyzer/               # log analysis (PML + CSV)
     __init__.py         # public API: LogAnalyzer, CSVAnalyzer, PMLAnalyzer, load
     log_analyzer.py     # LogAnalyzer: generic troubleshooting methods
     csv_analyzer.py     # CSVAnalyzer: any CSV, auto-mapped columns
@@ -22,7 +22,7 @@ plot/                   # plotting of tabular logs (pandas + matplotlib / plotly
     line.py             # plot_line_from_log
     scatter.py          # plot_scatter_from_log
     tree.py             # treemap_df / cmd_treemap
-util/                   # shared by plot/ and troubleshoot/
+util/                   # shared by plot/ and analyzer/
     load_csv.py         # load_csv_df: delimiter sniffing, include/exclude filters
     const.py            # single source for status codes, column aliases, time formats, category paths
 data/                   # sample logs
@@ -30,7 +30,7 @@ data/                   # sample logs
 
 Both analyzers turn their input into `rows` (a list of plain dicts) so every method works the same on PML and CSV, and results load straight into pandas.
 
-`plot/`, `troubleshoot/` and `util/` import `util` as a top-level package (`from util.const import ...`), so run everything from the repository root.
+`plot/`, `analyzer/` and `util/` import `util` as a top-level package (`from util.const import ...`), so run everything from the repository root.
 
 ## Setup
 
@@ -47,12 +47,12 @@ pip install -r requirements.txt
 ## Command line
 
 ```bash
-python -m troubleshoot <file.pml|file.csv> --report          # full troubleshooting report
-python -m troubleshoot <file> --errors --process explorer     # failing events for a process
-python -m troubleshoot <file> --slowest 20 --gaps 5           # slow events, stalls > 5s
-python -m troubleshoot <file> --search timeout --csv out.csv  # grep and export
-python -m troubleshoot <file> --columns                       # profile an unfamiliar CSV
-python -m troubleshoot bad.pml --compare good.pml             # diff two captures
+python -m analyzer <file.pml|file.csv> --report          # full troubleshooting report
+python -m analyzer <file> --errors --process explorer     # failing events for a process
+python -m analyzer <file> --slowest 20 --gaps 5           # slow events, stalls > 5s
+python -m analyzer <file> --search timeout --csv out.csv  # grep and export
+python -m analyzer <file> --columns                       # profile an unfamiliar CSV
+python -m analyzer bad.pml --compare good.pml             # diff two captures
 ```
 
 `python analyze_pml.py ...` still works and takes the same options. With no options, a `.pml` prints the summary and a CSV prints the report.
@@ -60,7 +60,7 @@ python -m troubleshoot bad.pml --compare good.pml             # diff two capture
 ## Python API
 
 ```python
-from troubleshoot import PMLAnalyzer, CSVAnalyzer, load
+from analyzer import PMLAnalyzer, CSVAnalyzer, load
 
 pml = PMLAnalyzer("Logfile.pml")
 pml.report()

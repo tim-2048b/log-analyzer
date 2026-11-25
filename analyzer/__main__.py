@@ -1,4 +1,4 @@
-"""Enables: python -m troubleshoot <file> [options]"""
+"""Enables: python -m analyzer <file> [options]"""
 
 from .cli import main
 
