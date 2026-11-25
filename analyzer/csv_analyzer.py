@@ -3,11 +3,12 @@
 from __future__ import annotations
 
 import csv
+import io
 
 from util.const import COLUMN_ALIASES
 
 from .log_analyzer import LogAnalyzer
-from .utils import parse_number, parse_time
+from .utils import detect_bom, parse_number, parse_time
 
 class CSVAnalyzer(LogAnalyzer):
     """Load any CSV and auto-map columns to canonical names (time, process_name,
@@ -18,23 +19,32 @@ class CSVAnalyzer(LogAnalyzer):
     """
 
     def __init__(self, csv_path: str, column_map: dict[str, str] | None = None,
-                 delimiter: str | None = None, encoding: str = "utf-8-sig"):
+                 delimiter: str | None = None, encoding: str | None = None):
         super().__init__()
         self.csv_path = csv_path
         self.column_map: dict[str, str] = {}
-        with open(csv_path, "r", newline="", encoding=encoding, errors="replace") as f:
-            sample = f.read(65536)
-            f.seek(0)
-            if delimiter is None:
-                try:
-                    delimiter = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
-                except csv.Error:
-                    delimiter = ","
-            reader = csv.DictReader(f, delimiter=delimiter)
-            headers = reader.fieldnames or []
-            self.column_map = self._detect_columns(headers, column_map)
-            for raw in reader:
-                self.rows.append(self._normalise(raw))
+
+        # 1) Read the raw bytes once; everything below works on the decoded text.
+        with open(csv_path, "rb") as f:
+            raw_bytes = f.read()
+
+        # 2) Decode: an explicit `encoding` wins, otherwise follow the BOM
+        #    (UTF-8/16/32, e.g. SharePoint ULS is UTF-16), otherwise UTF-8.
+        #    The BOM codecs strip the BOM, so it never ends up in the first header.
+        self.encoding = encoding or detect_bom(raw_bytes[:4]) or "utf-8"
+        text = raw_bytes.decode(self.encoding, errors="replace")
+
+        # 3) Sniff the delimiter from a sample of the text, then parse the whole text.
+        if delimiter is None:
+            try:
+                delimiter = csv.Sniffer().sniff(text[:65536], delimiters=",;\t|").delimiter
+            except csv.Error:
+                delimiter = ","
+        reader = csv.DictReader(io.StringIO(text, newline=""), delimiter=delimiter)
+        headers = reader.fieldnames or []
+        self.column_map = self._detect_columns(headers, column_map)
+        for raw in reader:
+            self.rows.append(self._normalise(raw))
 
     @staticmethod
     def _detect_columns(headers: list[str], override: dict[str, str] | None) -> dict[str, str]:

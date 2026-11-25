@@ -8,11 +8,35 @@ import that class just to parse a timestamp.
 
 from __future__ import annotations
 
+import codecs
 import re
 import warnings
 from datetime import datetime
 
 from util.const import TIME_FORMATS
+
+# (BOM, codec). UTF-32 LE starts with the UTF-16 LE BOM, so it must be tested first.
+# The "utf-16"/"utf-32" codecs consume their BOM and pick the byte order from it;
+# "utf-8-sig" strips the UTF-8 BOM.
+_BOMS = (
+    (codecs.BOM_UTF32_LE, "utf-32"),
+    (codecs.BOM_UTF32_BE, "utf-32"),
+    (codecs.BOM_UTF8, "utf-8-sig"),
+    (codecs.BOM_UTF16_LE, "utf-16"),
+    (codecs.BOM_UTF16_BE, "utf-16"),
+)
+
+
+def detect_bom(data: bytes) -> str | None:
+    """Codec name for the byte-order mark at the start of `data`, or None.
+
+    Decoding with the returned codec strips the BOM. Pass at least the first 4 bytes.
+    """
+    for bom, codec in _BOMS:
+        if data.startswith(bom):
+            return codec
+    return None
+
 
 def parse_time(value) -> datetime | None:
     """Best-effort timestamp parsing (ISO, US dates, Procmon time-of-day, epoch)."""
