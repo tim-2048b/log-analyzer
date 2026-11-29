@@ -18,6 +18,7 @@ TIME_FORMATS = [
     "%m/%d/%Y %H:%M:%S", "%m/%d/%Y %I:%M:%S %p", "%m/%d/%Y %I:%M:%S.%f %p",
     "%d/%m/%Y %H:%M:%S", "%I:%M:%S.%f %p", "%I:%M:%S %p", "%H:%M:%S.%f",
     "%H:%M:%S", "%b %d %H:%M:%S",
+    "%m/%d/%Y %H:%M:%S.%f"
 ]
 
 def parse_time(value) -> datetime | None:

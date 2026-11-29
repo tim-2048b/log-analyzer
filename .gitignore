@@ -3,5 +3,11 @@ __pycache__/
 *.pyc
 output/*
 !output/.gitkeep
+
+
+# vscode settings
+.vscode/*
+
 # Personal note dir
 note/*
+

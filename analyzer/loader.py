@@ -15,5 +15,8 @@ def load(path: str, **kwargs) -> LogAnalyzer:
             path: the path to the log file
        .pml -> PMLAnalyzer; 
        anything else -> CSVAnalyzer (kwargs go to CSVAnalyzer).
+
+       Returns
+            Analyzer object instance(PMLAnalyzer or CSVAnalyzer)
     """
     return PMLAnalyzer(path) if Path(path).suffix.lower() == ".pml" else CSVAnalyzer(path,**kwargs)

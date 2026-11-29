@@ -4,6 +4,10 @@ from __future__ import annotations
 
 import csv
 from typing import Sequence
+from zipfile import Path
+
+
+from util.const import BOMS, DEFAULT_FILE_ENCODING
 
 from .log_analyzer import LogAnalyzer
 from .utils import parse_number, parse_time
@@ -73,12 +77,14 @@ COLUMN_ALIASES = {
  "statuscode",
  "response"],
 
-    "level": ["level",
- "severity",
- "loglevel",
- "log_level",
- "levelname",
- "type"],
+    "level": [
+        "level",
+        "severity",
+        "loglevel",
+        "log_level",
+        "levelname",
+        "type"
+    ],
 
     "detail": [
         "detail",
@@ -102,6 +108,16 @@ COLUMN_ALIASES = {
 
 }
 
+def detect_bom(data: bytes) -> str | None:
+    # Check longer signatures (like UTF-32) before shorter ones (like UTF-16)
+    for bom, encoding in sorted(BOMS.items(), key=lambda item: len(item[0]), reverse=True):
+        if data.startswith(bom):
+            return encoding
+    return None
+
+
+
+
 class CSVAnalyzer(LogAnalyzer):
     """Load any CSV and auto-map columns to canonical names (time, process_name,
     operation, path, result, level, detail, duration). Original columns are kept,
@@ -115,15 +131,30 @@ class CSVAnalyzer(LogAnalyzer):
         super().__init__()
         self.csv_path = csv_path
         self.config = {
-            "strip_whitespace": strip_whitespace,
-           
+            "strip_whitespace": strip_whitespace,    
         }
         self.column_map: dict[str, str] = {}
 
+        # Detect BOM encoding
+        with open(csv_path, "rb") as f:
+            raw_bytes = f.read(4) # Read the first 4 bytes to check for BOM
+
+            bom_encoding = detect_bom(raw_bytes)
+            if bom_encoding:
+                print(f"BOM detected: {bom_encoding}")
+                text = raw_bytes.decode(bom_encoding)  # Automatically strips the BOM
+                
+            else:
+                
+                text = raw_bytes[:4].decode(DEFAULT_FILE_ENCODING)
+                print('No BOM detected, using utf-8, first 4 bytes decode into:', text)
+
+        
         # Sniff to get the delimiter, and loading the data row according to it
         with open(csv_path, "r", newline="", encoding=encoding, errors="replace") as f:
             sample = f.read(65536)
             f.seek(0)
+                
             if delimiter is None:
                 try:
                     delimiter = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
@@ -159,3 +190,15 @@ class CSVAnalyzer(LogAnalyzer):
             row["duration"] = d
         return row
 
+
+    def draw_scatter(self,  y_metric: str,  x_metric: str = "_ts" ):
+        """Draw a scatter plot of the CSV data using matplotlib."""
+        import matplotlib.pyplot as plt
+        from plot.scatter import plot_scatter_from_log
+        times = [row["_ts"] for row in self.rows if row.get("_ts") is not None]
+        durations = [row["duration"] for row in self.rows if row.get("duration") is not None]
+
+        plot_scatter_from_log(df = self.to_dataframe(), x_metric=x_metric, y_metric= y_metric, title=f"Scatter {x_metric} vs {y_metric}")
+
+
+    

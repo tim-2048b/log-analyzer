@@ -135,7 +135,7 @@ class PMLAnalyzer(LogAnalyzer):
             "detail": str(details) if details else "",
         }
 
-    # ---- PML-specific helpers (API kept from the original) ---------------
+    # ---- PML-specific helpers ---------------
 
     def summary_stats(self) -> dict:
         """Get summary statistics."""
@@ -229,7 +229,7 @@ class PMLAnalyzer(LogAnalyzer):
         print("=" * 70)
 
 
-def print_rows(rows, limit=20):
+def print_pmlrows(rows, limit=20):
     for r in rows[:limit]:
         print(f"{r.get('time', '')} | {r.get('process_name', '')} | {r.get('operation', '')} | "
               f"{str(r.get('path', ''))[:70]} | {r.get('result', '')}")

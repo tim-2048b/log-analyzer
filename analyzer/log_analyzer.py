@@ -360,7 +360,7 @@ class LogAnalyzer:
                 included.
             rows:
                 Optional collection of log rows to analyze. If omitted,
-                ``self.rows`` is used.
+                self.rows is used.
 
         Returns:
             A list of dictionaries describing each detected gap. Each item
@@ -429,7 +429,7 @@ class LogAnalyzer:
     def report(self, n: int = 10):
         """One-shot troubleshooting report: run this first."""
         rows = self.rows
-        line = "=" * 70
+        line = "=" * 70 # Utility line for report formatting
         print(line)
         print("TROUBLESHOOTING REPORT")
         print(line)

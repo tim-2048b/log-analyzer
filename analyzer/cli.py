@@ -6,7 +6,7 @@ import argparse
 import codecs
 
 from .loader import load
-from .pml_analyzer import PMLAnalyzer, print_rows
+from .pml_analyzer import PMLAnalyzer, print_pmlrows
 
 def main(argv: list[str] | None = None) -> None:
     p = argparse.ArgumentParser(prog="analyze_pml", description="Troubleshoot PML or any CSV log file")
@@ -43,13 +43,16 @@ def main(argv: list[str] | None = None) -> None:
         an.report()
         acted = True
     if a.errors:
-        print_rows(an.errors(rows), 50)
+        print_pmlrows(an.errors(rows), 50)
         acted = True
     if a.slowest:
         for r in an.slowest(a.slowest, rows):
             print(f"{r['duration']:.4f}s | {r.get('process_name')} | {r.get('operation')} | {str(r.get('path'))[:70]}")
         acted = True
     if a.gaps:
+        t20_gaps = an.find_gaps(a.gaps, rows)[:20]
+        if len(t20_gaps) == 0:
+            print(f"No gap with {a.gaps}s interval found")
         for g in an.find_gaps(a.gaps, rows)[:20]:
             print(g)
         acted = True
