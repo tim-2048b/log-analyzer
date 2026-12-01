@@ -116,6 +116,13 @@ def detect_bom(data: bytes) -> str | None:
     return None
 
 
+def _sniff_encoding(path: str, default: str = "utf-8") -> str:
+    """Read only the first 4 bytes and return the codec their BOM names (or default)."""
+    with open(path, "rb") as f:
+        head = f.read(4)
+    return detect_bom(head) or default
+
+
 
 
 class CSVAnalyzer(LogAnalyzer):
@@ -127,7 +134,7 @@ class CSVAnalyzer(LogAnalyzer):
     """
 
     def __init__(self, csv_path: str, column_map: dict[str, str] | None = None,
-                 delimiter: str | None = None, encoding: str = "utf-8-sig", strip_whitespace: bool = True ):
+                 delimiter: str | None = None, encoding: str | None = None, strip_whitespace: bool = True):
         super().__init__()
         self.csv_path = csv_path
         self.config = {
@@ -135,26 +142,13 @@ class CSVAnalyzer(LogAnalyzer):
         }
         self.column_map: dict[str, str] = {}
 
-        # Detect BOM encoding
-        with open(csv_path, "rb") as f:
-            raw_bytes = f.read(4) # Read the first 4 bytes to check for BOM
+        # Pick the codec: explicit argument wins, else the BOM, else UTF-8.
+        self.encoding = encoding or _sniff_encoding(csv_path)
 
-            bom_encoding = detect_bom(raw_bytes)
-            if bom_encoding:
-                print(f"BOM detected: {bom_encoding}")
-                text = raw_bytes.decode(bom_encoding)  # Automatically strips the BOM
-                
-            else:
-                
-                text = raw_bytes[:4].decode(DEFAULT_FILE_ENCODING)
-                print('No BOM detected, using utf-8, first 4 bytes decode into:', text)
-
-        
-        # Sniff to get the delimiter, and loading the data row according to it
-        with open(csv_path, "r", newline="", encoding=encoding, errors="replace") as f:
+        # One streaming pass over the file in the chosen codec.
+        with open(csv_path, "r", newline="", encoding=self.encoding, errors="replace") as f:
             sample = f.read(65536)
             f.seek(0)
-                
             if delimiter is None:
                 try:
                     delimiter = csv.Sniffer().sniff(sample, delimiters=",;\t|").delimiter
