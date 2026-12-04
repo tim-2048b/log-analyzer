@@ -158,30 +158,30 @@ class CSVAnalyzer(LogAnalyzer):
             headers = reader.fieldnames or []
             self.column_map = self._detect_columns(headers, column_map)
             for raw in reader:
-                self.rows.append(self._normalise(raw))
+                self.rows.append(self._normalize(raw))
 
     @staticmethod
     def _detect_columns(headers: list[str] | Sequence[str], override: dict[str, str] | None) -> dict[str, str]:
         lowered = {h.strip().lower(): h for h in headers}
         mapping = {}
         for canon, aliases in COLUMN_ALIASES.items():
-            for a in aliases:
-                if a in lowered:
-                    mapping[canon] = lowered[a]
+            for alias in aliases:
+                if alias in lowered:
+                    mapping[canon] = lowered[alias]
                     break
         if override:
             mapping.update(override)
         return mapping
 
-    def _normalise(self, raw: dict) -> dict:
+    def _normalize(self, raw: dict) -> dict:
         row = dict(raw)
         for canon, src in self.column_map.items():
             if canon not in row:
                 row[canon] = raw.get(src)
         row["_ts"] = parse_time(row.get("time"))
-        d = parse_number(row.get("duration"))
-        if d is not None:
-            row["duration"] = d
+        duration = parse_number(row.get("duration"))
+        if duration is not None:
+            row["duration"] = duration
         return row
 
 

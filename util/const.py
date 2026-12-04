@@ -102,7 +102,7 @@ BOMS = {
 
 
 # Type Alias for constraint certain log analysis process
-Num_str_value: TypeAlias = int | float | str
+NumStrValue: TypeAlias = int | float | str
 
 DEFAULT_FILE_ENCODING = "utf-8"
 

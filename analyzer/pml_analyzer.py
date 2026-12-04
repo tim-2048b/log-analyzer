@@ -89,15 +89,15 @@ class PMLAnalyzer(LogAnalyzer):
             cls_name = _name(getattr(e, "event_class", "")).lower()
             for enum_name in ("FilesystemOperation", "RegistryOperation", "ProcessOperation",
                               "NetworkOperation", "ProfilingOperation"):
-                enum = getattr(consts, enum_name, None)
-                if enum and cls_name.startswith(enum_name[:4].lower().replace("file", "file")):
-                    return enum(int(op)).name
+                enum_cls = getattr(consts, enum_name, None)
+                if enum_cls and cls_name.startswith(enum_name[:4].lower().replace("file", "file")):
+                    return enum_cls(int(op)).name
             for enum_name in ("FilesystemOperation", "RegistryOperation", "ProcessOperation",
                               "NetworkOperation", "ProfilingOperation"):
-                enum = getattr(consts, enum_name, None)
+                enum_cls = getattr(consts, enum_name, None)
                 try:
-                    if enum:
-                        return enum(int(op)).name
+                    if enum_cls:
+                        return enum_cls(int(op)).name
                 except Exception:
                     continue
         except Exception:
@@ -151,11 +151,11 @@ class PMLAnalyzer(LogAnalyzer):
             "result_distribution": dict(results.most_common()),
         }
 
-    def get_events_by_process(self, process_name: str):
+    def events_by_process(self, process_name: str):
         """All rows for a process (substring match)."""
         return self.filter(process_name=process_name)
 
-    def get_file_operations(self, path_filter: str | None = None):
+    def file_operations(self, path_filter: str | None = None):
         """File system rows, optionally filtered by path substring."""
         ops = [r for r in self.rows
                if r["operation"] in self.FILE_OPS or r["event_class"].lower().startswith("file")]
@@ -163,18 +163,18 @@ class PMLAnalyzer(LogAnalyzer):
             ops = [r for r in ops if path_filter.lower() in r["path"].lower()]
         return ops
 
-    def get_registry_operations(self):
+    def registry_operations(self):
         """Registry rows."""
         return [r for r in self.rows
                 if r["operation"].startswith("Reg") or r["event_class"].lower().startswith("reg")]
 
-    def get_network_operations(self):
+    def network_operations(self):
         """Network rows."""
         return [r for r in self.rows
                 if r["event_class"].lower().startswith("net")
                 or any(k in r["operation"] for k in ("TCP", "UDP", "Send", "Receive", "Connect"))]
 
-    def get_process_operations(self):
+    def process_operations(self):
         """Process/thread lifecycle rows (create/exit/load image)."""
         return [r for r in self.rows
                 if r["operation"].startswith(("Process", "Thread", "Load"))
@@ -194,12 +194,12 @@ class PMLAnalyzer(LogAnalyzer):
 
     def registry_misses(self, n: int = 20):
         """Registry keys that were looked up but don't exist (config lookups, COM, etc.)."""
-        misses = [r for r in self.get_registry_operations() if r["result"] == "NAME NOT FOUND"]
+        misses = [r for r in self.registry_operations() if r["result"] == "NAME NOT FOUND"]
         return self.top_n("path", n, misses)
 
     def dll_search_failures(self, n: int = 20):
         """Failed .dll/.exe lookups - DLL search-order issues and missing dependencies."""
-        bad = [r for r in self.get_file_operations()
+        bad = [r for r in self.file_operations()
                if re.search(r"\.(dll|exe|sys|ocx)$", r["path"], re.I)
                and r["result"] in ("NAME NOT FOUND", "PATH NOT FOUND", "ACCESS DENIED")]
         return self.top_n("path", n, bad)
@@ -229,7 +229,7 @@ class PMLAnalyzer(LogAnalyzer):
         print("=" * 70)
 
 
-def print_pmlrows(rows, limit=20):
+def print_pml_rows(rows, limit=20):
     for r in rows[:limit]:
         print(f"{r.get('time', '')} | {r.get('process_name', '')} | {r.get('operation', '')} | "
               f"{str(r.get('path', ''))[:70]} | {r.get('result', '')}")
