@@ -1,4 +1,5 @@
-from typing import TypeAlias
+from typing import Literal, NotRequired, TypeAlias, TypedDict
+
 # --------------------------------------------------------------------------
 # Constants / helpers
 # --------------------------------------------------------------------------
@@ -44,7 +45,8 @@ COLUMN_ALIASES = {
         "time of day", 
         "timestamp", 
         "datetime", "date", "@timestamp",
-             "date/time", "eventtime", "timecreated", "time_created", "logtime", "Date And Time"],
+             "date/time", "eventtime", "timecreated", "time_created", "logtime", "Date And Time"
+    ],
     "process_name": ["process name", "process_name", "process", "image", "app",
                      "application", "service", "source", "provider", "providername"],
     "pid": ["pid", "process id", "process_id", "processid"],
@@ -88,6 +90,27 @@ SEVERITY_PATH: dict[str, list[str]] = {
     "Winevt-csv": ["Level"]
 }
 
+BOMS = {
+    b"\xef\xbb\xbf": "utf-8-sig",
+    b"\xff\xfe\x00\x00": "utf-32",
+    b"\x00\x00\xfe\xff": "utf-32",
+    b"\xff\xfe": "utf-16",
+    b"\xfe\xff": "utf-16",
+}
+
+
+
 
 # Type Alias for constraint certain log analysis process
 Num_str_value: TypeAlias = int | float | str
+
+DEFAULT_FILE_ENCODING = "utf-8"
+
+def line_sep(length: int, title: str = ""):
+    return "#" * (length >> 1) + title + "#" * (length >> 1)
+
+
+class PlotConfig(TypedDict):
+    encoding: Literal["utf-8", "utf-16"] 
+    datecol: NotRequired[str| list[str]] 
+   
