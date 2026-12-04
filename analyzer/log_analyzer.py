@@ -434,12 +434,12 @@ class LogAnalyzer:
         print("TROUBLESHOOTING REPORT")
         print(line)
         print(f"Rows: {len(rows)}   Columns: {', '.join(c for c in self.columns if not c.startswith('_'))}")
-        tr = self.time_range()
-        if tr:
-            print(f"Time range: {tr[0]} -> {tr[1]}  (span {tr[2]})")
+        time_span = self.time_range()
+        if time_span:
+            print(f"Time range: {time_span[0]} -> {time_span[1]}  (span {time_span[2]})")
 
-        es = self.error_summary(n)
-        print(f"\n[Errors] {es['total_errors']} ({es['error_rate_pct']}%)")
+        err_summary = self.error_summary(n)
+        print(f"\n[Errors] {err_summary['total_errors']} ({err_summary['error_rate_pct']}%)")
 
         # Loop over predefined (section, section-function) tuple list. Produce report per ``section`` with ``section-function`` 
         for label, key in (
@@ -448,9 +448,9 @@ class LogAnalyzer:
             ("operation", "by_operation"), 
             ("path", "by_path")
         ):
-            if es[key] and any(k for k, _ in es[key]):
+            if err_summary[key] and any(k for k, _ in err_summary[key]):
                 print(f"  Top by {label}:")
-                for k, v in es[key][:5]:
+                for k, v in err_summary[key][:5]:
                     print(f"    {v:>7}  {k[:90]}")
 
         for title, fn in (("Access denied", self.access_denied),
@@ -486,10 +486,10 @@ class LogAnalyzer:
             for g in gaps[:5]:
                 print(f"    {g['gap_s']}s between {g['from']} and {g['to']}")
 
-        fe = self.first_error()
-        if fe:
-            print(f"\n[First error] {fe.get('_ts') or ''} {fe.get('process_name')} "
-                  f"{fe.get('operation')} {str(fe.get('path'))[:70]} -> {fe.get('result')}")
+        first_err = self.first_error()
+        if first_err:
+            print(f"\n[First error] {first_err.get('_ts') or ''} {first_err.get('process_name')} "
+                  f"{first_err.get('operation')} {str(first_err.get('path'))[:70]} -> {first_err.get('result')}")
         print(line)
 
     def print_columns(self):

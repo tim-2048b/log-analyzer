@@ -5,7 +5,7 @@ from typing import Literal
 
 import pandas as pd
 
-from .const import Num_str_value
+from .const import NumStrValue
 
 
 
@@ -13,8 +13,8 @@ from .const import Num_str_value
 def load_csv_df(
     path: str,
     columns: list[str] | None = None,
-    include_pattern: dict[str, Num_str_value | list[Num_str_value]] | None = None,
-    exclude_pattern: dict[str, Num_str_value | list[Num_str_value]] | None = None,
+    include_pattern: dict[str, NumStrValue | list[NumStrValue]] | None = None,
+    exclude_pattern: dict[str, NumStrValue | list[NumStrValue]] | None = None,
     encoding: str = "utf-8",
     sep: str | None = None,
     index_col: str | int | bool = False,

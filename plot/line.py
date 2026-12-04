@@ -1,5 +1,5 @@
 from util.load_csv import load_csv_df
-from util.const import Num_str_value
+from util.const import NumStrValue
 
 
 import pandas as pd
@@ -15,8 +15,8 @@ def plot_line_from_log(
     x_label: str | None = None,
     y_label: str | None = None,
     strip_log_whitespace: bool = True,
-    exclude_pattern: dict[str, Num_str_value | list[Num_str_value]] = {},
-    include_pattern: dict[str, Num_str_value | list[Num_str_value]] = {},
+    exclude_pattern: dict[str, NumStrValue | list[NumStrValue]] = {},
+    include_pattern: dict[str, NumStrValue | list[NumStrValue]] = {},
     max_rows = 1000,
     figsize: tuple = (12,16),
     title: str = "Default title for line",

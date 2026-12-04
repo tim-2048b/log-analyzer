@@ -64,8 +64,8 @@ from analyzer import PMLAnalyzer, CSVAnalyzer, load
 
 pml = PMLAnalyzer("Logfile.pml")
 pml.report()
-pml.get_file_operations()
-pml.get_registry_operations()
+pml.file_operations()
+pml.registry_operations()
 pml.registry_misses()
 pml.dll_search_failures()
 
@@ -88,7 +88,7 @@ df = pml.to_dataframe()
 - **Time:** `time_range`, `timeline`, `find_bursts`, `find_gaps`, `events_around`
 - **Comparison and search:** `compare`, `filter`, `search`, `context`
 - **Export:** `to_dataframe`, `export_to_csv`
-- **PML only:** `loaded_modules`, `registry_misses`, `dll_search_failures`, `get_process_operations`, `get_network_operations`
+- **PML only:** `loaded_modules`, `registry_misses`, `dll_search_failures`, `process_operations`, `network_operations`
 
 ### Row fields
 

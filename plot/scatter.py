@@ -1,6 +1,6 @@
 from matplotlib import pyplot as plt
 import pandas as pd
-from util.const import Num_str_value
+from util.const import NumStrValue
 from util.load_csv import load_csv_df
 
 
@@ -14,8 +14,8 @@ def plot_scatter_from_log(
     y_label: str | None = None,
     columns: list[str] | None = None, 
     df: pd.DataFrame | None = None,
-    exclude_pattern: dict[str, Num_str_value | list[Num_str_value]] = {},
-    include_pattern: dict[str, Num_str_value | list[Num_str_value]] = {},
+    exclude_pattern: dict[str, NumStrValue | list[NumStrValue]] = {},
+    include_pattern: dict[str, NumStrValue | list[NumStrValue]] = {},
     figsize: tuple = (12,16),
     max_rows = 1000,
     sep: str = ",",
