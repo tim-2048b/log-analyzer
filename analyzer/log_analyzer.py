@@ -40,10 +40,12 @@ SUCCESS_WORDS = {
     "debug", 
     "trace", 
     "notice", 
+    "audit success",    # Windows Security log
     ""
 }
 ERROR_WORDS = {"error", "err", "fatal", "critical", "crit", "fail", "failed",
-               "failure", "exception", "severe", "alert", "emerg", "false"}
+               "failure", "exception", "severe", "alert", "emerg", "false",
+               "audit failure"}
 WARN_WORDS = {
     "warn", 
     "warning"
