@@ -71,15 +71,21 @@ class WinEvtAnalyzer(LogAnalyzer):
                  query: str = "*", max_events: int | None = None,
                  newest_first: bool = False, render_messages: bool | None = None):
         super().__init__()
-        if (evtx_path is None) == (channel is None):
-            raise ValueError("give exactly one of evtx_path or channel")
         self.evtx_path = evtx_path
         self.channel = channel
-        use_windows = channel is not None or bool(render_messages)
-        if use_windows:
-            records = _read_windows(channel or evtx_path, is_file=channel is None, query=query,
-                                    newest_first=newest_first,
+        records: Iterator[tuple[str, str | None]]
+        # Each branch tests the argument it uses for None, so a type checker
+        # sees a plain `str` in every call below.
+        if channel is not None:
+            if evtx_path is not None:
+                raise ValueError("give exactly one of evtx_path or channel")
+            records = _read_windows(channel, is_file=False, query=query, newest_first=newest_first,
                                     render_messages=render_messages is not False)
+        elif evtx_path is None:
+            raise ValueError("give exactly one of evtx_path or channel")
+        elif render_messages:
+            records = _read_windows(evtx_path, is_file=True, query=query, newest_first=newest_first,
+                                    render_messages=True)
         else:
             if query != "*":
                 raise ValueError("query needs Windows: pass render_messages=True or use channel=")
@@ -110,7 +116,7 @@ class WinEvtAnalyzer(LogAnalyzer):
         """Well-known culprit/bottleneck events (crashes, hangs, unexpected
         reboots, service failures, disk timeouts, low memory, slow boot, ...),
         most frequent first. See WINEVT_NOTABLE in util/const.py."""
-        found: dict[tuple[str, int], dict] = {}
+        found: dict[tuple[str, int | None], dict] = {}
         for r in self._rows(rows):
             meaning = notable_meaning(r.get("provider", ""), r.get("event_id"))
             if not meaning:
