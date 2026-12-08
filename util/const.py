@@ -33,10 +33,81 @@ BENIGN_STATUSES = {
 
 SUCCESS_WORDS = {"success", "ok", 
                  "0", "pass", "passed", "true", "200", "info",
-                 "information", "debug", "trace", "notice", ""}
+                 "information", "debug", "trace", "notice", "audit success", ""}
 ERROR_WORDS = {"error", "err", "fatal", "critical", "crit", "fail", "failed",
-               "failure", "exception", "severe", "alert", "emerg", "false"}
+               "failure", "exception", "severe", "alert", "emerg", "false",
+               "audit failure"}
 WARN_WORDS = {"warn", "warning"}
+
+# --------------------------------------------------------------------------
+# Windows Event Log (winevt)
+# --------------------------------------------------------------------------
+
+# <Level> value -> name shown by Event Viewer (0 = LogAlways, shown as Information)
+WINEVT_LEVELS = {0: "Information", 1: "Critical", 2: "Error", 3: "Warning",
+                 4: "Information", 5: "Verbose"}
+
+# <Keywords> bits that mark Security audit results
+WINEVT_AUDIT_SUCCESS = 0x0020000000000000
+WINEVT_AUDIT_FAILURE = 0x0010000000000000
+
+# EventData names whose value is the most useful "path" (object the event is about),
+# tried in order. Events without any of them get an empty path.
+WINEVT_PATH_FIELDS = (
+    "TargetFilename", "ObjectName", "TargetObject", "ImagePath", "Image", "NewProcessName",
+    "ProcessName", "ServiceName", "FileName", "Path", "AppName", "Application", "QueryName",
+    "DestinationHostname", "ShareName", "param1",
+)
+
+# Well-known events that usually point at a culprit or bottleneck.
+# (provider substring, lower-case; event id) -> meaning. An empty provider matches any.
+WINEVT_NOTABLE: dict[tuple[str, int], str] = {
+    ("kernel-power", 41): "Rebooted without a clean shutdown (crash, hang or power loss)",
+    ("eventlog", 6008): "Previous system shutdown was unexpected",
+    ("wer-systemerrorreporting", 1001): "Bugcheck (blue screen)",
+    ("bugcheck", 1001): "Bugcheck (blue screen)",
+    ("whea-logger", 1): "Hardware error corrected (WHEA)",
+    ("whea-logger", 18): "Fatal hardware error (WHEA)",
+    ("whea-logger", 19): "Corrected hardware error (WHEA)",
+    ("service control manager", 7000): "Service failed to start",
+    ("service control manager", 7009): "Service start timed out",
+    ("service control manager", 7011): "Service did not respond in time (hang)",
+    ("service control manager", 7022): "Service hung on starting",
+    ("service control manager", 7023): "Service terminated with an error",
+    ("service control manager", 7024): "Service terminated with a service-specific error",
+    ("service control manager", 7031): "Service terminated unexpectedly",
+    ("service control manager", 7034): "Service terminated unexpectedly",
+    ("application error", 1000): "Application crash",
+    ("application hang", 1002): "Application hang",
+    ("windows error reporting", 1001): "Windows Error Reporting bucket (crash/hang report)",
+    (".net runtime", 1026): ".NET unhandled exception",
+    ("disk", 7): "Bad block on disk",
+    ("disk", 11): "Disk controller error",
+    ("disk", 51): "Disk paging/IO error",
+    ("disk", 153): "Disk IO retried (storage latency)",
+    ("storport", 129): "Storage reset after IO timeout",
+    ("ntfs", 55): "NTFS file system corruption",
+    ("ntfs", 98): "NTFS volume needs repair",
+    ("resource-exhaustion-detector", 2004): "Low virtual memory (resource exhaustion)",
+    ("srv", 2019): "Nonpaged pool exhausted",
+    ("srv", 2020): "Paged pool exhausted",
+    ("diagnostics-performance", 100): "Boot performance (BootTime in ms)",
+    ("diagnostics-performance", 101): "Application slowed boot",
+    ("diagnostics-performance", 102): "Driver slowed boot",
+    ("diagnostics-performance", 103): "Service slowed boot",
+    ("diagnostics-performance", 200): "Shutdown performance",
+    ("diagnostics-performance", 203): "Service slowed shutdown",
+    ("security-auditing", 4625): "Failed logon",
+    ("security-auditing", 4740): "Account locked out",
+    ("security-auditing", 4771): "Kerberos pre-authentication failed",
+    ("security-auditing", 1102): "Audit log cleared",
+    ("eventlog", 1102): "Audit log cleared",
+    ("time-service", 36): "Time not synchronized",
+    ("dns client events", 1014): "DNS name resolution timed out",
+    ("netlogon", 5719): "No domain controller available",
+    ("grouppolicy", 1129): "Group Policy failed: no network connectivity to a DC",
+    ("dcom", 10010): "DCOM server did not register in time",
+}
 
 # Canonical column -> header aliases (lower-case) used to auto-map CSVs
 COLUMN_ALIASES = {
