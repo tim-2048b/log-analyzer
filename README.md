@@ -29,7 +29,7 @@ util/                   # shared by plot/ and analyzer/
 data/                   # sample logs
 ```
 
-Every analyzer turns its input into `rows` (a list of plain dicts) so every method works the same on PML, event logs and CSV, and results load straight into pandas.
+Every analyzer turns its input into `rows` (a list of plain dicts) so every method works the same on PML, event logs and CSV, and results could load straight into pandas.
 
 `plot/`, `analyzer/` and `util/` import `util` as a top-level package (`from util.const import ...`), so run everything from the repository root.
 

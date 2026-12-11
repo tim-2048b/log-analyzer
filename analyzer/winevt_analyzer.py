@@ -144,22 +144,35 @@ class WinEvtAnalyzer(LogAnalyzer):
     def print_summary(self):
         """Print counts, then the notable events."""
         stats = self.summary_stats()
+        
+        # Section header helper
         line = "=" * 70
+        
         print(line)
         print("WINDOWS EVENT LOG SUMMARY")
         print(line)
         print(f"Total Events: {stats['total_events']}")
+        
         time_span = self.time_range()
         if time_span:
             print(f"Time range (UTC): {time_span[0]} -> {time_span[1]}  (span {time_span[2]})")
-        print(f"Channels: {', '.join(f'{c} ({n})' for c, n in stats['channels'])}")
-        print(f"Levels: {', '.join(f'{k} {v}' for k, v in stats['levels'].items())}")
+        
+        print(f"Channels: {
+            ', '.join(f'{c} ({n})' 
+            for c, n in stats['channels'])
+        }")
+        print(f"Levels: {
+            ', '.join(f'{k} {v}' 
+            for k, v in stats['levels'].items())
+        }")
         print("\nTop 10 Providers:")
         for provider, count in stats["top_providers"]:
             print(f"  {count:>7}  {provider}")
         print("\nTop 10 Events (provider, id, level):")
         for (provider, event_id, level), count in stats["top_events"]:
             print(f"  {count:>7}  {provider} {event_id} {level}")
+        
+        # Noteble event section 
         notable = self.notable_events()
         if notable:
             print("\nNotable events:")
@@ -178,7 +191,11 @@ def print_winevt_rows(rows, limit=20):
 
 
 def notable_meaning(provider: str, event_id) -> str | None:
-    """Meaning of a well-known event, or None."""
+    """Meaning of a well-known event, or None.
+        Arguments:
+            provider: str - Event provider str
+            event_id - Event ID 
+    """
     p = str(provider).lower()
     for (needle, eid), meaning in WINEVT_NOTABLE.items():
         if eid == event_id and needle in p:
@@ -366,3 +383,5 @@ def _format_message(win32evtlog, evt, xml_text: str, publishers: dict) -> str | 
         return win32evtlog.EvtFormatMessage(meta, evt, win32evtlog.EvtFormatMessageEvent).strip()
     except Exception:
         return None
+
+    

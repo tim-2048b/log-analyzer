@@ -7,8 +7,6 @@ pyanalysis: analyze Process Monitor (.pml) captures, Windows Event Logs
 `procmon_parser`, `evtx` and `win32evtlog` are only imported when a file or
 channel that needs them is opened, so CSV-only use does not require them.
 """
-print(f"loaded {__package__}.{__name__}")       # current module name
-
 from .csv_analyzer import CSVAnalyzer
 from .loader import load
 
